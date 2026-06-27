@@ -1,0 +1,55 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Product {
+  id        Int      @id @default(autoincrement())
+  name      String
+  description String?
+  price     Float
+  stock     Int      @default(0)
+  imageUrl  String?
+  images    String   @default("[]")
+  category  String   @default("Diğer")
+  createdAt DateTime @default(now())
+}
+
+model AnalyticsLog {
+  id        Int      @id @default(autoincrement())
+  type      String   // "visit" veya "view"
+  productId Int?
+  ip        String?
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id        Int       @id @default(autoincrement())
+  customerName String
+  customerPhone String?
+  address   String
+  total     Float
+  status    String    @default("pending")
+  createdAt DateTime  @default(now())
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  order     Order  @relation(fields: [orderId], references: [id])
+  orderId   Int
+  productId Int
+  name      String
+  price     Float
+  quantity  Int
+}
